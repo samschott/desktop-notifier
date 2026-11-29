@@ -1,10 +1,14 @@
 import asyncio
+import logging
+import platform
 import time
 from pathlib import Path
+from unittest.mock import Mock
 
 import pytest
 
 from desktop_notifier import (
+    DEFAULT_ICON,
     DEFAULT_SOUND,
     Attachment,
     Button,
@@ -69,62 +73,123 @@ async def test_send(notifier: DesktopNotifier) -> None:
 
 @pytest.mark.asyncio
 async def test_icon_name(notifier: DesktopNotifier) -> None:
+    on_dispatched = Mock()
     await notifier.send(
-        title="Julius Caesar", message="Et tu, Brute?", icon=Icon(name="call-start")
+        title="Julius Caesar",
+        message="Et tu, Brute?",
+        icon=Icon(name="call-start"),
+        on_dispatched=on_dispatched,
     )
+    on_dispatched.assert_called_once()
 
 
 @pytest.mark.asyncio
 async def test_icon_path(notifier: DesktopNotifier) -> None:
+    on_dispatched = Mock()
     await notifier.send(
-        title="Julius Caesar", message="Et tu, Brute?", icon=Icon(path=Path("/blue"))
+        title="Julius Caesar",
+        message="Et tu, Brute?",
+        icon=Icon(path=DEFAULT_ICON.as_path()),
+        on_dispatched=on_dispatched,
     )
+    on_dispatched.assert_called_once()
 
 
 @pytest.mark.asyncio
 async def test_icon_uri(notifier: DesktopNotifier) -> None:
+    on_dispatched = Mock()
     await notifier.send(
-        title="Julius Caesar", message="Et tu, Brute?", icon=Icon(uri="file:///blue")
+        title="Julius Caesar",
+        message="Et tu, Brute?",
+        icon=Icon(uri=DEFAULT_ICON.as_uri()),
+        on_dispatched=on_dispatched,
     )
+    on_dispatched.assert_called_once()
 
 
 @pytest.mark.asyncio
 async def test_sound_name(notifier: DesktopNotifier) -> None:
-    await notifier.send(
-        title="Julius Caesar", message="Et tu, Brute?", sound=Sound(name="Tink")
-    )
-
-
-@pytest.mark.asyncio
-async def test_sound_path(notifier: DesktopNotifier) -> None:
-    await notifier.send(
-        title="Julius Caesar", message="Et tu, Brute?", sound=Sound(path=Path("/blue"))
-    )
-
-
-@pytest.mark.asyncio
-async def test_sound_uri(notifier: DesktopNotifier) -> None:
-    await notifier.send(
-        title="Julius Caesar", message="Et tu, Brute?", sound=Sound(uri="file:///blue")
-    )
-
-
-@pytest.mark.asyncio
-async def test_attachment_path(notifier: DesktopNotifier) -> None:
+    on_dispatched = Mock()
     await notifier.send(
         title="Julius Caesar",
         message="Et tu, Brute?",
-        attachment=Attachment(path=Path("/blue")),
+        sound=Sound(name="Tink"),
+        on_dispatched=on_dispatched,
     )
+    on_dispatched.assert_called_once()
 
 
 @pytest.mark.asyncio
-async def test_attachment_uri(notifier: DesktopNotifier) -> None:
+async def test_sound_path(notifier: DesktopNotifier, tmp_path: Path) -> None:
+    on_dispatched = Mock()
     await notifier.send(
         title="Julius Caesar",
         message="Et tu, Brute?",
-        attachment=Attachment(uri="file:///blue"),
+        sound=Sound(path=tmp_path / "sound.wav"),
+        on_dispatched=on_dispatched,
     )
+    on_dispatched.assert_called_once()
+
+
+@pytest.mark.asyncio
+async def test_sound_uri(notifier: DesktopNotifier, tmp_path: Path) -> None:
+    on_dispatched = Mock()
+    await notifier.send(
+        title="Julius Caesar",
+        message="Et tu, Brute?",
+        sound=Sound(uri=(tmp_path / "sound.wav").as_uri()),
+        on_dispatched=on_dispatched,
+    )
+    on_dispatched.assert_called_once()
+
+
+@pytest.mark.asyncio
+async def test_attachment_path(
+    notifier: DesktopNotifier, caplog: pytest.LogCaptureFixture
+) -> None:
+    on_dispatched = Mock()
+    with caplog.at_level(logging.WARNING):
+        await notifier.send(
+            title="Julius Caesar",
+            message="Et tu, Brute?",
+            attachment=Attachment(path=DEFAULT_ICON.as_path()),
+            on_dispatched=on_dispatched,
+        )
+    on_dispatched.assert_called_once()
+    assert "Could not access attachment file" not in caplog.text
+
+
+@pytest.mark.asyncio
+async def test_attachment_uri(
+    notifier: DesktopNotifier, caplog: pytest.LogCaptureFixture
+) -> None:
+    on_dispatched = Mock()
+    with caplog.at_level(logging.WARNING):
+        await notifier.send(
+            title="Julius Caesar",
+            message="Et tu, Brute?",
+            attachment=Attachment(uri=DEFAULT_ICON.as_uri()),
+            on_dispatched=on_dispatched,
+        )
+    on_dispatched.assert_called_once()
+    assert "Could not access attachment file" not in caplog.text
+
+
+@pytest.mark.asyncio
+async def test_attachment_missing_file(
+    notifier: DesktopNotifier, tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    on_dispatched = Mock()
+    with caplog.at_level(logging.WARNING):
+        await notifier.send(
+            title="Julius Caesar",
+            message="Et tu, Brute?",
+            attachment=Attachment(path=tmp_path / "nonexistent-attachment.png"),
+            on_dispatched=on_dispatched,
+        )
+    on_dispatched.assert_called_once()
+    if platform.system() == "Darwin":
+        assert "Could not access attachment file" in caplog.text
 
 
 @pytest.mark.asyncio

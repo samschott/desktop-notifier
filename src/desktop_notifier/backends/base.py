@@ -150,7 +150,7 @@ class DesktopNotifierBackend(ABC):
         Returns the functionality supported by the notification server. Caches the
         result.
         """
-        if not self._capabilities:
+        if self._capabilities is None:
             self._capabilities = await self._get_capabilities()
         return self._capabilities
 
