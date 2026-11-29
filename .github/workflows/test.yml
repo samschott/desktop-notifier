@@ -75,5 +75,5 @@ jobs:
         name: pytests
         token: ${{ secrets.CODECOV_TOKEN }}
       env:
-        OS: ${{ matrix.platform }}
+        OS: ${{ matrix.os }}
         PYTHON: ${{ matrix.python-version }}
