@@ -7,6 +7,7 @@ import sys
 import threading
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Any
 from unittest.mock import MagicMock, Mock, PropertyMock
 from xml.etree import ElementTree as ET
 
@@ -294,15 +295,16 @@ async def test_callbacks_guards_and_error_handling(
     backend.on_replied = on_replied
     backend.on_button_pressed = on_button
 
-    sender = Mock()
+    sender: Any = Mock()
     sender.tag = "notif-1"
+    any_mock: Any = Mock()
 
     # Guards on None inputs
-    backend._on_activated(None, Mock())
+    backend._on_activated(None, any_mock)
     backend._on_activated(sender, None)
-    backend._on_dismissed(None, Mock())
+    backend._on_dismissed(None, any_mock)
     backend._on_dismissed(sender, None)
-    backend._on_failed(None, Mock())
+    backend._on_failed(None, any_mock)
 
     # Non-USER_CANCELED dismissal reasons do not fire on_dismissed
     for reason in (
@@ -320,7 +322,7 @@ async def test_callbacks_guards_and_error_handling(
     on_dismissed.assert_called_once_with("notif-1")
 
     # _on_activated for click, button, reply, and unknown action
-    def make_boxed(arguments: str, user_input: dict[str, object] | None = None) -> Mock:
+    def make_boxed(arguments: str, user_input: dict[str, object] | None = None) -> Any:
         args = SimpleNamespace(arguments=arguments, user_input=user_input)
         boxed = Mock()
         boxed.as_.side_effect = lambda cls: (

@@ -48,7 +48,7 @@ def _make_fake_interface(
     has_action_signal: bool = True,
     has_reply_signal: bool = True,
     notify_return: int = 42,
-) -> SimpleNamespace:
+) -> Any:
     in_args = [SimpleNamespace(signature="s") for _ in range(6)]
     if hints_signature is not None:
         in_args.append(SimpleNamespace(signature=hints_signature))
@@ -108,10 +108,10 @@ async def test_init_dbus_registers_available_signals(
     backend = DBusDesktopNotifier("TestApp")
     iface = await backend._init_dbus()
 
-    assert iface is fake_iface
     fake_iface.on_notification_closed.assert_called_once_with(backend._on_closed)
     fake_iface.on_action_invoked.assert_called_once_with(backend._on_action)
     fake_iface.on_notification_replied.assert_called_once_with(backend._on_reply)
+    assert iface is fake_iface
 
 
 @pytest.mark.asyncio

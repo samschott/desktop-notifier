@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from typing import Any
 from unittest.mock import Mock
 
 from winrt.system import box_string
@@ -20,7 +21,7 @@ from desktop_notifier.backends.winrt import (
 
 def _make_boxed_activated_args(
     arguments: str, user_input: dict[str, object] | None = None
-) -> Mock:
+) -> Any:
     activated_args = Mock()
     activated_args.arguments = arguments
     activated_args.user_input = user_input
@@ -33,19 +34,19 @@ def _make_boxed_activated_args(
 
 def simulate_clicked(notifier: DesktopNotifier, identifier: str) -> None:
     assert isinstance(notifier._backend, WinRTDesktopNotifier)
-    sender = Mock()
+    sender: Any = Mock()
     sender.tag = identifier
     notifier._backend._on_activated(sender, _make_boxed_activated_args(DEFAULT_ACTION))
-    dismissed_args = Mock()
+    dismissed_args: Any = Mock()
     dismissed_args.reason = ToastDismissalReason.APPLICATION_HIDDEN
     notifier._backend._on_dismissed(sender, dismissed_args)
 
 
 def simulate_dismissed(notifier: DesktopNotifier, identifier: str) -> None:
     assert isinstance(notifier._backend, WinRTDesktopNotifier)
-    sender = Mock()
+    sender: Any = Mock()
     sender.tag = identifier
-    dismissed_args = Mock()
+    dismissed_args: Any = Mock()
     dismissed_args.reason = ToastDismissalReason.USER_CANCELED
     notifier._backend._on_dismissed(sender, dismissed_args)
 
@@ -54,7 +55,7 @@ def simulate_button_pressed(
     notifier: DesktopNotifier, identifier: str, button_identifier: str
 ) -> None:
     assert isinstance(notifier._backend, WinRTDesktopNotifier)
-    sender = Mock()
+    sender: Any = Mock()
     sender.tag = identifier
     notifier._backend._on_activated(
         sender,
@@ -64,7 +65,7 @@ def simulate_button_pressed(
 
 def simulate_replied(notifier: DesktopNotifier, identifier: str, reply: str) -> None:
     assert isinstance(notifier._backend, WinRTDesktopNotifier)
-    sender = Mock()
+    sender: Any = Mock()
     sender.tag = identifier
     notifier._backend._on_activated(
         sender,
