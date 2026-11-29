@@ -1,3 +1,30 @@
+# v6.3.0
+
+## Added:
+
+* Support for Python 3.14 and 3.15.
+* Added `on_dispatched`, `on_clicked`, `on_dismissed`, `on_button_pressed`, and
+  `on_replied` properties to `DesktopNotifierSync` for class-level event callbacks.
+* Exposed `Notification.buttons_dict` as a public `immutabledict` attribute.
+* Allowed passing `identifier=None` to `Notification` and `Button` constructors to
+  auto-generate an identifier.
+
+## Changed:
+
+* Dropped support for end-of-life Python 3.9 and 3.10 (now requires Python >=3.11).
+* Migrated Windows backend to PyWinRT 4.x (`winrt-*>=4.0.1`).
+* Updated `rubicon-objc` requirement to `>=0.5.7` and migrated macOS asyncio integration
+  and examples to `RubiconEventLoop` and loop factories.
+* Updated `bidict` (`>=0.24.1`) and `dbus-fast` (`>=5.0`) minimum versions for Python
+  3.15 compatibility.
+* Class-level event callbacks are now invoked even for notifications not present in the
+  local notification cache.
+
+## Fixed:
+
+* Removed a duplicate call to `future.set_result` when requesting authorization on
+  macOS.
+
 # v6.2.0
 
 ## Changed:
