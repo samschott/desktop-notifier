@@ -23,11 +23,11 @@ classifiers = [
     "Operating System :: Microsoft :: Windows",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.9",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Programming Language :: Python :: 3 :: Only",
     "Topic :: Communications",
     "Topic :: Desktop Environment",
@@ -35,11 +35,10 @@ classifiers = [
     "Topic :: Desktop Environment :: K Desktop Environment (KDE)",
     "Topic :: Software Development :: Libraries :: Python Modules",
 ]
-requires-python = ">=3.9"
+requires-python = ">=3.11"
 dependencies = [
     "bidict",
     "packaging",
-    "typing-extensions",
     "immutabledict",
     "dbus-fast;sys_platform=='linux'",
     "rubicon-objc>=0.5;sys_platform=='darwin'",
@@ -96,7 +95,6 @@ files = ["src"]
 
 [tool.black]
 line-length = 88
-target-version = ["py38", "py39", "py310", "py311", "py312", "py313"]
 
 [tool.isort]
 profile = "black"
