@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ macos-14, macos-latest, ubuntu-latest, windows-2022, windows-latest ]
+        os: [ macos-15, macos-latest, ubuntu-latest, windows-2022, windows-latest ]
         python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
         include:
         - pre-command: ""
