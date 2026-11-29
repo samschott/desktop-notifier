@@ -15,8 +15,7 @@ import sys
 import winreg
 import asyncio
 from collections.abc import Callable
-from typing import TypeVar
-from typing_extensions import ParamSpec
+from typing import ParamSpec, TypeVar
 from xml.etree.ElementTree import Element, SubElement, tostring
 
 from winrt.system import Object as WinRTObject
