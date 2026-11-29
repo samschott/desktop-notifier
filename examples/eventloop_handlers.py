@@ -1,15 +1,11 @@
+from __future__ import annotations
+
 import asyncio
 import platform
 import signal
+from collections.abc import Callable
 
 from desktop_notifier import DEFAULT_SOUND, Button, DesktopNotifier, ReplyField, Urgency
-
-# Integrate with Core Foundation event loop on macOS to allow receiving callbacks.
-if platform.system() == "Darwin":
-    from rubicon.objc.eventloop import RubiconEventLoop
-
-    loop = RubiconEventLoop()
-    asyncio.set_event_loop(loop)
 
 
 def on_dispatched(identifier: str) -> None:
@@ -68,8 +64,17 @@ async def main() -> None:
 
 
 if __name__ == "__main__":
+    loop_factory: Callable[[], asyncio.AbstractEventLoop] | None = None
+
+    # Integrate with Core Foundation event loop on macOS to allow receiving callbacks.
+    if platform.system() == "Darwin":
+        from rubicon.objc.eventloop import RubiconEventLoop
+
+        loop_factory = RubiconEventLoop
+
     try:
-        asyncio.run(main())
+        with asyncio.Runner(loop_factory=loop_factory) as runner:
+            runner.run(main())
     except KeyboardInterrupt:
         # Handle KeyboardInterrupt gracefully on Windows.
         pass

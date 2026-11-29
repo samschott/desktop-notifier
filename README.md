@@ -118,10 +118,10 @@ Foundation CFRunLoop with asyncio:
 
 ```Python
 import asyncio
-from rubicon.objc.eventloop import EventLoopPolicy
+from rubicon.objc.eventloop import RubiconEventLoop
 
-# Install the event loop policy
-asyncio.set_event_loop_policy(EventLoopPolicy())
+with asyncio.Runner(loop_factory=RubiconEventLoop) as runner:
+    runner.run(main())
 ```
 
 Desktop-notifier itself uses Rubicon Objective-C to interface with Cocoa APIs. A full
