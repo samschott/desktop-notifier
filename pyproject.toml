@@ -41,7 +41,7 @@ dependencies = [
     "packaging",
     "immutabledict",
     "dbus-fast;sys_platform=='linux'",
-    "rubicon-objc>=0.5;sys_platform=='darwin'",
+    "rubicon-objc>=0.5.7;sys_platform=='darwin'",
     "winrt-runtime>=3.1;sys_platform=='win32'",
     "winrt-windows.applicationmodel.core>=3.1;sys_platform=='win32'",
     "winrt-windows.data.xml.dom>=3.1;sys_platform=='win32'",
@@ -66,7 +66,7 @@ dev = [
     "isort",
     "mypy",
     "pytest",
-    "pytest-asyncio",
+    "pytest-asyncio>=1.4.1",
     "pytest-cov",
 ]
 docs = [

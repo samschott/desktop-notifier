@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import platform
 import time
+from collections.abc import Callable, Mapping
 from typing import AsyncGenerator, Generator
 
 import pytest
@@ -11,15 +12,13 @@ import pytest_asyncio
 from desktop_notifier import DesktopNotifier, DesktopNotifierSync
 
 if platform.system() == "Darwin":
-    from rubicon.objc.runtime import load_library
+    from rubicon.objc.eventloop import RubiconEventLoop
 
-    # Load AppKit before importing the event loop policy. rubicon-objc 0.5.5 and
-    # later no longer load it implicitly when resolving NSEvent.
-    load_library("AppKit")
-
-    from rubicon.objc.eventloop import EventLoopPolicy
-
-    asyncio.set_event_loop_policy(EventLoopPolicy())
+    def pytest_asyncio_loop_factories(
+        config: pytest.Config,
+        item: pytest.Item,
+    ) -> Mapping[str, Callable[[], asyncio.AbstractEventLoop]]:
+        return {"rubicon": RubiconEventLoop}
 
 
 @pytest_asyncio.fixture
