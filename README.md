@@ -169,6 +169,6 @@ This package is opinionated in a few ways:
 
 ## Dependencies
 
-* [dbus-next](https://github.com/altdesktop/python-dbus-next) on Linux
+* [dbus-fast](https://github.com/Bluetooth-Devices/dbus-fast) on Linux
 * [rubicon-objc](https://github.com/beeware/rubicon-objc) on macOS
 * [pywinrt](https://github.com/pywinrt/pywinrt) on Windows

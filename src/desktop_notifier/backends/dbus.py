@@ -173,7 +173,7 @@ class DBusDesktopNotifier(DesktopNotifierBackend):
                 else self.app_icon.as_uri()
             )
 
-        # dbus_next proxy APIs are generated at runtime. Silence the type checker but
+        # dbus_fast proxy APIs are generated at runtime. Silence the type checker but
         # raise an AttributeError if required.
         platform_id = await self.interface.call_notify(  # type: ignore[attr-defined]
             self.app_name,
@@ -201,7 +201,7 @@ class DBusDesktopNotifier(DesktopNotifierBackend):
         ]
 
         try:
-            # dbus_next proxy APIs are generated at runtime. Silence the type checker
+            # dbus_fast proxy APIs are generated at runtime. Silence the type checker
             # but raise an AttributeError if required.
             await self.interface.call_close_notification(  # type: ignore[attr-defined]
                 platform_id
