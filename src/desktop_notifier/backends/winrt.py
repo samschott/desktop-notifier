@@ -96,7 +96,7 @@ class WinRTDesktopNotifier(DesktopNotifierBackend):
             self.app_id = app_name
             register_hkey(app_id=app_name, app_name=app_name, app_icon=app_icon)
 
-        notifier = self.manager.create_toast_notifier_with_id(self.app_id)
+        notifier = self.manager.create_toast_notifier(self.app_id)
 
         if not notifier:
             raise RuntimeError(f"Could not get ToastNotifier for app_id: {self.app_id}")
@@ -288,20 +288,18 @@ class WinRTDesktopNotifier(DesktopNotifierBackend):
         Asynchronously removes a notification from the notification center.
         """
         if self.manager.history:
-            self.manager.history.remove_grouped_tag_with_id(
-                identifier, DEFAULT_GROUP, self.app_id
-            )
+            self.manager.history.remove(identifier, DEFAULT_GROUP, self.app_id)
 
     async def _clear_all(self) -> None:
         """
         Asynchronously clears all notifications from notification center.
         """
         if self.manager.history:
-            self.manager.history.clear_with_id(self.app_id)
+            self.manager.history.clear(self.app_id)
 
     async def get_current_notifications(self) -> list[str]:
         if self.manager.history:
-            notifications = self.manager.history.get_history_with_id(self.app_id)
+            notifications = self.manager.history.get_history(self.app_id)
             return [n.tag for n in notifications]
         return await super().get_current_notifications()
 
