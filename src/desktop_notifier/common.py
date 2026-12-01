@@ -240,6 +240,9 @@ class Notification:
     on_dispatched: Callable[[], Any] | None = field(default=None, repr=False)
     """Method to call when the notification was sent to the notifications server for display"""
 
+    on_cleared: Callable[[], Any] | None = field(default=None, repr=False)
+    """Method to call when the notification is cleared without user interaction"""
+
     on_clicked: Callable[[], Any] | None = field(default=None, repr=False)
     """Method to call when the notification is clicked"""
 
@@ -308,6 +311,13 @@ class Capability(Enum):
 
     ON_DISPATCHED = auto()
     """Supports on-dispatched callbacks"""
+
+    ON_CLEARED = auto()
+    """Supports callbacks when notifications are cleared programmatically.
+    When this capability is supported, a callback is always emitted when a
+    notification is cleared. However, some implementations may emit an
+    on-dismissed callback instead of an on-cleared callback if they cannot
+    distinguish between programmatic and user-initiated dismissal."""
 
     ON_CLICKED = auto()
     """Supports on-clicked callbacks"""
