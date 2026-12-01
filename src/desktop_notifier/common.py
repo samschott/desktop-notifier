@@ -313,9 +313,11 @@ class Capability(Enum):
     """Supports on-dispatched callbacks"""
 
     ON_CLEARED = auto()
-    """Supports on-cleared callbacks, which are called if a notification wasn't
-    cleared by user interaction, but programmatically; platforms not supporting
-    this distinction will call on-dismissed callbacks instead"""
+    """Supports callbacks when notifications are cleared programmatically.
+    When this capability is supported, a callback is always emitted when a
+    notification is cleared. However, some implementations may emit an
+    on-dismissed callback instead of an on-cleared callback if they cannot
+    distinguish between programmatic and user-initiated dismissal."""
 
     ON_CLICKED = auto()
     """Supports on-clicked callbacks"""
