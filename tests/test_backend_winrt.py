@@ -60,6 +60,7 @@ def _make_backend(
     fake_manager = Mock()
     fake_manager.create_toast_notifier.return_value = fake_notifier
     fake_manager.history = Mock()
+    fake_manager.history.get_history.return_value = []
 
     fake_manager_cls = Mock()
     fake_manager_cls.get_default.return_value = fake_manager
