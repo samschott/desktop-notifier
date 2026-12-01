@@ -299,6 +299,9 @@ class DesktopNotifier:
 
         If the notification itself already specifies an on_cleared handler, it will be
         used instead of the class-level handler.
+
+        ..note:: On Linux, notifications servers might signal events of other
+          applications as well and will lead to executing this callback.
         """
         return self._backend.on_cleared
 
