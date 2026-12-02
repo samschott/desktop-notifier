@@ -408,3 +408,46 @@ async def test_eventloop_wrapper_dispatches_from_worker_thread() -> None:
 
     await asyncio.wait_for(done.wait(), timeout=2.0)
     assert received == [("ok", 42)]
+
+
+def test_dismissed_callback_called(monkeypatch: pytest.MonkeyPatch) -> None:
+    backend, fake_manager, _ = _make_backend(monkeypatch)
+
+    class_handler = Mock()
+    notification_handler = Mock()
+    backend.on_dismissed = class_handler
+
+    notification = Notification(
+        title="Julius Caesar",
+        message="Et tu, Brute?",
+        on_dismissed=notification_handler,
+        identifier="notif-1",
+    )
+    backend._notification_cache[notification.identifier] = notification
+
+    sender: Any = SimpleNamespace(tag=notification.identifier)
+    dismissed_args: Any = SimpleNamespace(reason=ToastDismissalReason.USER_CANCELED)
+    backend._on_dismissed(sender, dismissed_args)
+
+    class_handler.assert_not_called()
+    notification_handler.assert_called_once()
+
+
+def test_dismissed_fallback_handler_called(monkeypatch: pytest.MonkeyPatch) -> None:
+    backend, fake_manager, _ = _make_backend(monkeypatch)
+
+    class_handler = Mock()
+    backend.on_dismissed = class_handler
+
+    notification = Notification(
+        title="Julius Caesar",
+        message="Et tu, Brute?",
+        identifier="notif-1",
+    )
+    backend._notification_cache[notification.identifier] = notification
+
+    sender: Any = SimpleNamespace(tag=notification.identifier)
+    dismissed_args: Any = SimpleNamespace(reason=ToastDismissalReason.USER_CANCELED)
+    backend._on_dismissed(sender, dismissed_args)
+
+    class_handler.assert_called_once_with(notification.identifier)
