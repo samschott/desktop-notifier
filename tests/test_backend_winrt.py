@@ -451,3 +451,31 @@ def test_dismissed_fallback_handler_called(monkeypatch: pytest.MonkeyPatch) -> N
     backend._on_dismissed(sender, dismissed_args)
 
     class_handler.assert_called_once_with(notification.identifier)
+
+
+def test_dismissed_callback_not_called_if_notification_in_history(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    backend, fake_manager, _ = _make_backend(monkeypatch)
+
+    class_handler = Mock()
+    notification_handler = Mock()
+    backend.on_dismissed = class_handler
+
+    notification = Notification(
+        title="Julius Caesar",
+        message="Et tu, Brute?",
+        on_dismissed=notification_handler,
+        identifier="notif-1",
+    )
+    backend._notification_cache[notification.identifier] = notification
+    fake_manager.history.get_history.return_value = [
+        SimpleNamespace(tag=notification.identifier)
+    ]
+
+    sender: Any = SimpleNamespace(tag=notification.identifier)
+    dismissed_args: Any = SimpleNamespace(reason=ToastDismissalReason.USER_CANCELED)
+    backend._on_dismissed(sender, dismissed_args)
+
+    notification_handler.assert_not_called()
+    class_handler.assert_not_called()
