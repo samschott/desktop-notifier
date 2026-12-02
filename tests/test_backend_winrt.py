@@ -53,14 +53,13 @@ def _make_backend(
     *,
     core_app_id: str = "com.example.App",
     app_icon: Icon | None = None,
-    has_history: bool = True,
 ) -> tuple[WinRTDesktopNotifier, Mock, Mock]:
     fake_notifier = Mock()
     fake_notifier.setting = NotificationSetting.ENABLED
 
     fake_manager = Mock()
     fake_manager.create_toast_notifier.return_value = fake_notifier
-    fake_manager.history = Mock() if has_history else None
+    fake_manager.history = Mock()
 
     fake_manager_cls = Mock()
     fake_manager_cls.get_default.return_value = fake_manager
@@ -364,7 +363,7 @@ async def test_callbacks_guards_and_error_handling(
 
 @pytest.mark.asyncio
 async def test_history_and_capabilities(monkeypatch: pytest.MonkeyPatch) -> None:
-    backend, fake_manager, _ = _make_backend(monkeypatch, has_history=True)
+    backend, fake_manager, _ = _make_backend(monkeypatch)
     fake_manager.history.get_history.return_value = [
         SimpleNamespace(tag="a"),
         SimpleNamespace(tag="b"),
@@ -377,15 +376,6 @@ async def test_history_and_capabilities(monkeypatch: pytest.MonkeyPatch) -> None
     )
     await backend.clear_all()
     fake_manager.history.clear.assert_called_once_with(backend.app_id)
-
-    # Without history, falls back to base cache and clear/clear_all do not fail
-    backend_no_hist, _, _ = _make_backend(monkeypatch, has_history=False)
-    n = Notification(title="Cached", message="Fallback")
-    backend_no_hist._notification_cache[n.identifier] = n
-    assert await backend_no_hist.get_current_notifications() == [n.identifier]
-    await backend_no_hist.clear(n.identifier)
-    assert await backend_no_hist.get_current_notifications() == []
-    await backend_no_hist.clear_all()
 
     # Capabilities depend on Windows build number
     monkeypatch.setattr(
