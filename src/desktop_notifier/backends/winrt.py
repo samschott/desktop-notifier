@@ -46,8 +46,8 @@ P = ParamSpec("P")
 
 DEFAULT_GROUP = "desktop-notifier-group"
 DEFAULT_ACTION = "default"
-REPLY_ACTION = "action=reply&amp"
-BUTTON_ACTION_PREFIX = "action=button&amp;id="
+REPLY_ACTION = "action=reply"
+BUTTON_ACTION_PREFIX = "action=button&id="
 REPLY_TEXTBOX_NAME = "textBox"
 
 
@@ -184,8 +184,8 @@ class WinRTDesktopNotifier(DesktopNotifierBackend):
                 "action",
                 {
                     "content": notification.reply_field.button_title,
-                    "activationType": "background",
-                    "arguments": "action=reply&amp",
+                    "activationType": "foreground",
+                    "arguments": REPLY_ACTION,
                 },
             )
 
@@ -200,7 +200,7 @@ class WinRTDesktopNotifier(DesktopNotifierBackend):
                 "action",
                 {
                     "content": button.title,
-                    "activationType": "background",
+                    "activationType": "foreground",
                     "arguments": BUTTON_ACTION_PREFIX + button.identifier,
                 },
             )
@@ -245,12 +245,13 @@ class WinRTDesktopNotifier(DesktopNotifierBackend):
 
         if action_id == DEFAULT_ACTION:
             self.handle_clicked(sender.tag)
-        elif action_id == REPLY_ACTION and activated_args.user_input:
-            boxed_reply = activated_args.user_input[REPLY_TEXTBOX_NAME]
-            reply = unbox_string(boxed_reply)
+        elif action_id == REPLY_ACTION:
+            user_input = activated_args.user_input
+            boxed_reply = user_input.get(REPLY_TEXTBOX_NAME)
+            reply = unbox_string(boxed_reply) if boxed_reply else ""
             self.handle_replied(sender.tag, reply)
         elif action_id.startswith(BUTTON_ACTION_PREFIX):
-            button_id = action_id.replace(BUTTON_ACTION_PREFIX, "")
+            button_id = action_id.removeprefix(BUTTON_ACTION_PREFIX)
             self.handle_button(sender.tag, button_id)
 
     def _on_dismissed(
@@ -332,6 +333,7 @@ def eventloop_wrapper(function: Callable[P, T]) -> Callable[P, None]:
     event_loop = asyncio.get_running_loop()
 
     def wrapped_func(*args: P.args, **kwargs: P.kwargs) -> None:
-        event_loop.call_soon_threadsafe(function, *args)
+        if not event_loop.is_closed():
+            event_loop.call_soon_threadsafe(function, *args)
 
     return wrapped_func

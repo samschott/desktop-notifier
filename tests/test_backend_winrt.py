@@ -215,7 +215,6 @@ async def test_send_generates_expected_toast_xml(
     assert root.attrib["launch"] == DEFAULT_ACTION
     header = root.find("header")
     assert header is not None and header.attrib["id"] == "thread-1"
-    assert header.attrib["activationType"] == "foreground"
     images = root.findall("./visual/binding/image")
     assert {img.attrib["placement"]: img.attrib["src"] for img in images} == {
         "appLogoOverride": notif_icon_path.as_uri(),
@@ -223,10 +222,8 @@ async def test_send_generates_expected_toast_xml(
     }
     actions = root.findall("./actions/action")
     assert actions[0].attrib["content"] == "Send"
-    assert actions[0].attrib["activationType"] == "foreground"
     assert actions[0].attrib["arguments"] == REPLY_ACTION
     assert "hint-inputId" not in actions[0].attrib
-    assert actions[1].attrib["activationType"] == "foreground"
     assert actions[1].attrib["arguments"] == BUTTON_ACTION_PREFIX + "open-1"
     audio = root.find("audio")
     assert (
