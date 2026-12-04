@@ -1,3 +1,4 @@
+import sys
 from unittest.mock import Mock
 
 import pytest
@@ -125,6 +126,10 @@ async def test_clicked_callback_dismissed_not_called(notifier: DesktopNotifier) 
     on_clicked.assert_called_once()
 
 
+@pytest.mark.skipif(
+    sys.platform == "win32",
+    reason="Windows dismissal behavior is tested in test_backend_winrt.py",
+)
 @pytest.mark.asyncio
 async def test_dismissed_callback_called(notifier: DesktopNotifier) -> None:
     await check_supported(notifier, Capability.ON_DISMISSED)
@@ -227,6 +232,10 @@ async def test_clicked_fallback_handler_called(notifier: DesktopNotifier) -> Non
     class_handler.assert_called_with(identifier)
 
 
+@pytest.mark.skipif(
+    sys.platform == "win32",
+    reason="Windows dismissal behavior is tested in test_backend_winrt.py",
+)
 @pytest.mark.asyncio
 async def test_dismissed_fallback_handler_called(notifier: DesktopNotifier) -> None:
     await check_supported(notifier, Capability.ON_DISMISSED)

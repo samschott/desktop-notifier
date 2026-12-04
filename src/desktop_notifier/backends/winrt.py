@@ -10,10 +10,10 @@ package with compiled components.
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import sys
 import winreg
-import asyncio
 from collections.abc import Callable
 from typing import ParamSpec, TypeVar
 from xml.etree.ElementTree import Element, SubElement, tostring
@@ -265,7 +265,13 @@ class WinRTDesktopNotifier(DesktopNotifierBackend):
             # ToastDismissalReason.APPLICATION_HIDDEN and ToastDismissalReason.TIMED_OUT
             # both just indicate that the toast was sent to the notifications center
             if dismissed_args.reason == ToastDismissalReason.USER_CANCELED:
-                self.handle_dismissed(sender.tag)
+                # Windows triggers dismiss events both when a user sends a notification to the notification
+                # center and when actually closing it; check whether the notification is actually gone
+                if not any(
+                    notification.tag == sender.tag
+                    for notification in self.manager.history.get_history(self.app_id)
+                ):
+                    self.handle_dismissed(sender.tag)
 
     def _on_failed(
         self, sender: ToastNotification | None, failed_args: ToastFailedEventArgs | None
