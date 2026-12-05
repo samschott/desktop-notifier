@@ -5,8 +5,8 @@ from desktop_notifier import DesktopNotifier
 __all__ = [
     "simulate_button_pressed",
     "simulate_clicked",
-    "simulate_replied",
     "simulate_dismissed",
+    "simulate_replied",
 ]
 
 if platform.system() == "Darwin":
@@ -32,18 +32,18 @@ elif platform.system() == "Windows":
     )
 else:
 
-    def simulate_clicked(notifier: DesktopNotifier, identifier: str) -> None:
+    async def simulate_clicked(notifier: DesktopNotifier, identifier: str) -> None:
         raise NotImplementedError(f"{platform.system()} is not supported")
 
-    def simulate_dismissed(notifier: DesktopNotifier, identifier: str) -> None:
+    async def simulate_dismissed(notifier: DesktopNotifier, identifier: str) -> None:
         raise NotImplementedError(f"{platform.system()} is not supported")
 
-    def simulate_button_pressed(
+    async def simulate_button_pressed(
         notifier: DesktopNotifier, identifier: str, button_identifier: str
     ) -> None:
         raise NotImplementedError(f"{platform.system()} is not supported")
 
-    def simulate_replied(
+    async def simulate_replied(
         notifier: DesktopNotifier, identifier: str, reply: str
     ) -> None:
         raise NotImplementedError(f"{platform.system()} is not supported")

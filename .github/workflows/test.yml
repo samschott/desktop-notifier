@@ -62,6 +62,46 @@ jobs:
         python -m pip install --upgrade pip
         python -m pip install -U .[dev]
 
+    - name: configure windows notifications
+      if: runner.os == 'Windows'
+      shell: pwsh
+      run: |
+        $notifSettings = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Notifications\Settings"
+        $pythonNotifs = "$notifSettings\Python"
+        $focusAssist = "HKCU:\Software\Microsoft\Windows\CurrentVersion\FocusAssist"
+        $pushNotifs = "HKCU:\Software\Microsoft\Windows\CurrentVersion\PushNotifications"
+        $accessibility = "HKCU:\Control Panel\Accessibility"
+
+        foreach ($path in @($notifSettings, $pythonNotifs, $focusAssist, $pushNotifs, $accessibility)) {
+            if (-not (Test-Path -LiteralPath $path)) {
+                New-Item -Path $path -Force | Out-Null
+            }
+        }
+
+        Set-ItemProperty -Path $notifSettings -Name "NOC_GLOBAL_SETTING_TOASTS_ENABLED" -Value 1 -Type DWord -Force
+        Set-ItemProperty -Path $notifSettings -Name "NOC_GLOBAL_SETTING_DND" -Value 0 -Type DWord -Force
+        Set-ItemProperty -Path $pythonNotifs -Name "Enabled" -Value 1 -Type DWord -Force
+        Set-ItemProperty -Path $pythonNotifs -Name "ShowBanner" -Value 1 -Type DWord -Force
+        Set-ItemProperty -Path $pythonNotifs -Name "ShowInActionCenter" -Value 1 -Type DWord -Force
+        Set-ItemProperty -Path $pushNotifs -Name "ToastEnabled" -Value 1 -Type DWord -Force
+        Set-ItemProperty -Path $focusAssist -Name "QuietHoursActive" -Value 0 -Type DWord -Force
+        Set-ItemProperty -Path $focusAssist -Name "QuietHoursEnabled" -Value 0 -Type DWord -Force
+        Set-ItemProperty -Path $accessibility -Name "MessageDuration" -Value 30 -Type DWord -Force
+
+        $wpnServices = @(Get-Service "WpnUserService_*" -ErrorAction SilentlyContinue)
+        foreach ($svc in $wpnServices) {
+            Restart-Service -InputObject $svc -Force -ErrorAction SilentlyContinue
+            try {
+                $svc.Refresh()
+                $svc.WaitForStatus("Running", [TimeSpan]::FromSeconds(10))
+            } catch {}
+        }
+
+        if (-not (Get-Process -Name explorer -ErrorAction SilentlyContinue)) {
+            Start-Process explorer.exe
+            Start-Sleep -Seconds 3
+        }
+
     - name: test
       run: |
           ${{ matrix.pytest-run-prefix }} pytest --verbose --cov=desktop_notifier --cov-report=xml

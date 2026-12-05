@@ -222,6 +222,7 @@ async def test_send_generates_expected_toast_xml(
     }
     actions = root.findall("./actions/action")
     assert actions[0].attrib["content"] == "Send"
+    assert actions[0].attrib["arguments"] == REPLY_ACTION
     assert "hint-inputId" not in actions[0].attrib
     assert actions[1].attrib["arguments"] == BUTTON_ACTION_PREFIX + "open-1"
     audio = root.find("audio")
@@ -336,11 +337,20 @@ async def test_callbacks_guards_and_error_handling(
     backend._on_activated(sender, make_boxed(BUTTON_ACTION_PREFIX + "btn-9"))
     on_button.assert_called_once_with("notif-1", "btn-9")
 
+    on_button.reset_mock()
+    nested_id = BUTTON_ACTION_PREFIX + "nested"
+    backend._on_activated(sender, make_boxed(BUTTON_ACTION_PREFIX + nested_id))
+    on_button.assert_called_once_with("notif-1", nested_id)
+
     backend._on_activated(
         sender,
         make_boxed(REPLY_ACTION, user_input={REPLY_TEXTBOX_NAME: box_string("hello")}),
     )
     on_replied.assert_called_once_with("notif-1", "hello")
+
+    on_replied.reset_mock()
+    backend._on_activated(sender, make_boxed(REPLY_ACTION, user_input={}))
+    on_replied.assert_called_once_with("notif-1", "")
 
     backend._on_activated(sender, make_boxed("unknown-action"))
 
@@ -391,7 +401,9 @@ async def test_history_and_capabilities(monkeypatch: pytest.MonkeyPatch) -> None
 
 
 @pytest.mark.asyncio
-async def test_eventloop_wrapper_dispatches_from_worker_thread() -> None:
+async def test_eventloop_wrapper_dispatches_from_worker_thread(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     done = asyncio.Event()
     received: list[tuple[str, int]] = []
     loop = asyncio.get_running_loop()
@@ -408,6 +420,13 @@ async def test_eventloop_wrapper_dispatches_from_worker_thread() -> None:
 
     await asyncio.wait_for(done.wait(), timeout=2.0)
     assert received == [("ok", 42)]
+
+    # Calling wrapper after loop close is a safe no-op
+    closed_loop = Mock(is_closed=Mock(return_value=True))
+    monkeypatch.setattr(asyncio, "get_running_loop", lambda: closed_loop)
+    wrapped_closed = eventloop_wrapper(callback)
+    wrapped_closed("ignored", 0)
+    closed_loop.call_soon_threadsafe.assert_not_called()
 
 
 def test_dismissed_callback_called(monkeypatch: pytest.MonkeyPatch) -> None:

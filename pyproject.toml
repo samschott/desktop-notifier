@@ -68,6 +68,8 @@ dev = [
     "pytest",
     "pytest-asyncio>=1.4.1",
     "pytest-cov",
+    "tenacity>=9.0",
+    "uiautomation>=2.0.20;sys_platform=='win32'",
 ]
 docs = [
     "furo==2025.12.19",
@@ -92,6 +94,10 @@ ignore_missing_imports = true
 warn_unused_ignores = false
 strict = true
 files = ["src"]
+
+[[tool.mypy.overrides]]
+module = ["uiautomation", "uiautomation.*"]
+follow_imports = "skip"
 
 [tool.black]
 line-length = 88

@@ -7,7 +7,7 @@ from desktop_notifier.backends.dbus import (
 )
 
 
-def simulate_clicked(notifier: DesktopNotifier, identifier: str) -> None:
+async def simulate_clicked(notifier: DesktopNotifier, identifier: str) -> None:
     assert isinstance(notifier._backend, DBusDesktopNotifier)
 
     nid = notifier._backend._platform_to_interface_notification_identifier.inverse[
@@ -19,7 +19,7 @@ def simulate_clicked(notifier: DesktopNotifier, identifier: str) -> None:
     notifier._backend._on_closed(nid, NOTIFICATION_CLOSED_DISMISSED)
 
 
-def simulate_dismissed(notifier: DesktopNotifier, identifier: str) -> None:
+async def simulate_dismissed(notifier: DesktopNotifier, identifier: str) -> None:
     assert isinstance(notifier._backend, DBusDesktopNotifier)
 
     nid = notifier._backend._platform_to_interface_notification_identifier.inverse[
@@ -28,7 +28,7 @@ def simulate_dismissed(notifier: DesktopNotifier, identifier: str) -> None:
     notifier._backend._on_closed(nid, NOTIFICATION_CLOSED_DISMISSED)
 
 
-def simulate_button_pressed(
+async def simulate_button_pressed(
     notifier: DesktopNotifier, identifier: str, button_identifier: str
 ) -> None:
     assert isinstance(notifier._backend, DBusDesktopNotifier)
@@ -42,7 +42,9 @@ def simulate_button_pressed(
     notifier._backend._on_closed(nid, NOTIFICATION_CLOSED_DISMISSED)
 
 
-def simulate_replied(notifier: DesktopNotifier, identifier: str, reply: str) -> None:
+async def simulate_replied(
+    notifier: DesktopNotifier, identifier: str, reply: str
+) -> None:
     assert isinstance(notifier._backend, DBusDesktopNotifier)
 
     nid = notifier._backend._platform_to_interface_notification_identifier.inverse[

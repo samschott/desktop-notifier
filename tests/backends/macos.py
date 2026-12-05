@@ -28,24 +28,26 @@ UNNotificationResponse = ObjCClass("UNNotificationResponse")
 UNMutableNotificationContent = ObjCClass("UNMutableNotificationContent")
 
 
-def simulate_clicked(notifier: DesktopNotifier, identifier: str) -> None:
+async def simulate_clicked(notifier: DesktopNotifier, identifier: str) -> None:
     assert isinstance(notifier._backend, CocoaNotificationCenter)
     _send_response(notifier._backend, identifier, UNNotificationDefaultActionIdentifier)
 
 
-def simulate_dismissed(notifier: DesktopNotifier, identifier: str) -> None:
+async def simulate_dismissed(notifier: DesktopNotifier, identifier: str) -> None:
     assert isinstance(notifier._backend, CocoaNotificationCenter)
     _send_response(notifier._backend, identifier, UNNotificationDismissActionIdentifier)
 
 
-def simulate_button_pressed(
+async def simulate_button_pressed(
     notifier: DesktopNotifier, identifier: str, button_identifier: str
 ) -> None:
     assert isinstance(notifier._backend, CocoaNotificationCenter)
     _send_response(notifier._backend, identifier, button_identifier)
 
 
-def simulate_replied(notifier: DesktopNotifier, identifier: str, reply: str) -> None:
+async def simulate_replied(
+    notifier: DesktopNotifier, identifier: str, reply: str
+) -> None:
     assert isinstance(notifier._backend, CocoaNotificationCenter)
     _send_response(notifier._backend, identifier, ReplyActionIdentifier, reply)
 
